@@ -1,45 +1,84 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;font:14px/1.4 system-ui,sans-serif}
-img{max-width:100%}
-[hidden]{display:none!important}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Французский — интенсивный курс B1</title>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<title>Cahier de français</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600&display=swap">
-<style>
-:root{--paper:#f7f8fc;--card:#fff;--ink:#1b2140;--muted:#5b6386;--line:#e0e5f2;--seyes:#d6def5;--blue:#2846b4;--red:#c8303a}
-@media (prefers-color-scheme:dark){:root{--paper:#11131c;--card:#191c28;--ink:#e6e8f3;--muted:#9ba2c2;--line:#2a2f43;--seyes:#222842;--blue:#8fa5ff;--red:#ff7d84;color-scheme:dark}}
-body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
-.wrap{max-width:640px;margin:0 auto;display:grid;gap:20px}
-h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:2.2rem;margin:0;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0}
-ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-li{border-bottom:1px solid var(--line)} li:last-child{border-bottom:0}
-a{display:grid;grid-template-columns:3ch 1fr;gap:12px;padding:14px 16px;color:inherit;text-decoration:none}
-a:hover,a:focus-visible{background:var(--paper)}
-.n{color:var(--red);font-weight:600;font-variant-numeric:tabular-nums}
-.t{font-weight:600} .s{display:block;color:var(--muted);font-size:.9rem;font-weight:400}
-</style>
-<div class="wrap">
-  <h1>Cahier de français</h1>
-  <p class="sub">A2–B1 · grammaire et vocabulaire. Choose a topic.</p>
-  <ol>
-    <li><a href="01-ordre-des-pronoms/"><span class="n">01</span><span class="t">L&#x27;ordre des pronoms compléments<span class="s">Je le lui donne</span></span></a></li>
-    <li><a href="02-conditionnel-present/"><span class="n">02</span><span class="t">Le conditionnel présent<span class="s">Si j&#x27;étais riche…</span></span></a></li>
-    <li><a href="03-si-present/"><span class="n">03</span><span class="t">Les phrases avec si : si + présent<span class="s">S&#x27;il pleut demain…</span></span></a></li>
-    <li><a href="04-pronoms-y-en/"><span class="n">04</span><span class="t">Les pronoms y et en<span class="s">J&#x27;y vais, j&#x27;en prends</span></span></a></li>
-    <li><a href="05-cod-coi/"><span class="n">05</span><span class="t">COD ou COI ? — le ou lui ?<span class="s">Je l&#x27;aide, je lui téléphone</span></span></a></li>
-    <li><a href="06-pronoms-relatifs/"><span class="n">06</span><span class="t">Les pronoms relatifs : qui, que, où, dont<span class="s">Le quartier où j&#x27;habite</span></span></a></li>
-  </ol>
-</div>
+<main>
+  <div class="hero">
+    <span class="num">Французский · B1</span>
+    <h1>Интенсивный курс по «Édito B1»</h1>
+    <p>По программе учебника Édito B1 (3-е издание, Didier): 12 юнитов, та же грамматика, лексика и фонетика.
+      Каждый урок: грамматика → слова → текст → упражнения → перевод предложений. Всё, что можно, — без набора текста.</p>
+  </div>
 
+  <div class="tools">
+    <a class="tool" href="cards.html" style="--c:#2f6fbd">
+      <h2>🃏 Карточки</h2>
+      <p>Слова и предложения по урокам, слова избранных тем, глаголы с предлогами, связки, неправильные глаголы. Трудные — в ★.</p>
+    </a>
+    <a class="tool" href="drive.html" style="--c:#c0602a">
+      <h2>🎧 Аудио-тренажёр</h2>
+      <p>В наушниках, без рук: вопрос по-русски → пауза → ответ по-французски. Кнопки гарнитуры работают.</p>
+    </a>
+    <a class="tool" href="formes.html" style="--c:#8a4fbf">
+      <h2>📌 Глаголы и формы</h2>
+      <p>Отдельный раздел, параллельно урокам: à / de / без предлога, глагол + инфинитив, связки + subjonctif, неправильные глаголы.</p>
+    </a>
+  </div>
+
+  <h2 style="margin-top:34px">Уроки</h2>
+  <div class="plan" id="plan"></div>
+
+  <h2 style="margin-top:34px" id="topics">Избранные темы</h2>
+  <p class="lead">Отдельные темы грамматики вне программы Édito, A2–B1: правило, слова, упражнения с вводом ответа и свободное письмо.</p>
+  <div class="plan" id="topic-plan"></div>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/topics.js"></script>
+<script>
+  function progress(id) {
+    let prog = 'не начат';
+    let pct = 0;
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem('fr-course:' + id)) || {}; } catch {}
+    const total = +localStorage.getItem('fr-course:' + id + ':total') || 0;
+    const done = Object.keys(st).length;
+    if (total && done) { prog = done >= total ? '✔ пройден' : `${done} / ${total}`; pct = Math.min(100, (done / total) * 100); }
+    return `<div class="meta">${prog}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }
+
+  const topicRoot = document.getElementById('topic-plan');
+  for (const t of COURSE.topicPlan) {
+    const el = document.createElement('a');
+    el.className = 'plan-item';
+    el.href = 'lesson.html?t=' + t.n;
+    el.innerHTML = `
+      <div class="n">Т${t.n}</div>
+      <div><h3>${t.title} <span class="lvl">${t.lvl}</span></h3>
+        <p><i>${t.example}</i></p><p>${t.grammar}</p><p>Слова: ${t.theme}</p></div>
+      ${progress('T' + String(t.n).padStart(2, '0'))}`;
+    topicRoot.append(el);
+  }
+
+  const root = document.getElementById('plan');
+  for (const l of COURSE.curriculum) {
+    const id = 'L' + String(l.n).padStart(2, '0');
+    const el = document.createElement('a');
+    el.className = 'plan-item';
+    el.href = 'lesson.html?n=' + l.n;
+    el.innerHTML = `
+      <div class="n">${l.n}</div>
+      <div><h3>${l.title} <span class="lvl">${l.lvl}</span></h3>
+        <p>${l.grammar}</p><p>Тема: ${l.theme} · книга: ${l.book}</p></div>
+      ${progress(id)}`;
+    root.append(el);
+  }
+</script>
 </body>
 </html>

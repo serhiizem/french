@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Французский — интенсивный курс B1</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div class="hero">
+    <span class="num">Французский · B1</span>
+    <h1>Интенсивный курс по «Édito B1»</h1>
+    <p>По программе учебника Édito B1 (3-е издание, Didier): 12 юнитов, та же грамматика, лексика и фонетика.
+      Каждый урок: грамматика → слова → текст → упражнения → перевод предложений. Всё, что можно, — без набора текста.</p>
+  </div>
+
+  <div class="tools">
+    <a class="tool" href="cards.html" style="--c:#2f6fbd">
+      <h2>🃏 Карточки</h2>
+      <p>Слова и предложения по урокам, слова избранных тем, глаголы с предлогами, связки, неправильные глаголы. Трудные — в ★.</p>
+    </a>
+    <a class="tool" href="drive.html" style="--c:#c0602a">
+      <h2>🎧 Аудио-тренажёр</h2>
+      <p>В наушниках, без рук: вопрос по-русски → пауза → ответ по-французски. Кнопки гарнитуры работают.</p>
+    </a>
+    <a class="tool" href="formes.html" style="--c:#8a4fbf">
+      <h2>📌 Глаголы и формы</h2>
+      <p>Отдельный раздел, параллельно урокам: à / de / без предлога, глагол + инфинитив, связки + subjonctif, неправильные глаголы.</p>
+    </a>
+  </div>
+
+  <h2 style="margin-top:34px">Уроки</h2>
+  <div class="plan" id="plan"></div>
+
+  <h2 style="margin-top:34px" id="topics">Избранные темы</h2>
+  <p class="lead">Отдельные темы грамматики вне программы Édito, A2–B1: правило, слова, упражнения с вводом ответа и свободное письмо.</p>
+  <div class="plan" id="topic-plan"></div>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/topics.js"></script>
+<script>
+  function progress(id) {
+    let prog = 'не начат';
+    let pct = 0;
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem('fr-course:' + id)) || {}; } catch {}
+    const total = +localStorage.getItem('fr-course:' + id + ':total') || 0;
+    const done = Object.keys(st).length;
+    if (total && done) { prog = done >= total ? '✔ пройден' : `${done} / ${total}`; pct = Math.min(100, (done / total) * 100); }
+    return `<div class="meta">${prog}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }
+
+  const topicRoot = document.getElementById('topic-plan');
+  for (const t of COURSE.topicPlan) {
+    const el = document.createElement('a');
+    el.className = 'plan-item';
+    el.href = 'lesson.html?t=' + t.n;
+    el.innerHTML = `
+      <div class="n">Т${t.n}</div>
+      <div><h3>${t.title} <span class="lvl">${t.lvl}</span></h3>
+        <p><i>${t.example}</i></p><p>${t.grammar}</p><p>Слова: ${t.theme}</p></div>
+      ${progress('T' + String(t.n).padStart(2, '0'))}`;
+    topicRoot.append(el);
+  }
+
+  const root = document.getElementById('plan');
+  for (const l of COURSE.curriculum) {
+    const id = 'L' + String(l.n).padStart(2, '0');
+    const el = document.createElement('a');
+    el.className = 'plan-item';
+    el.href = 'lesson.html?n=' + l.n;
+    el.innerHTML = `
+      <div class="n">${l.n}</div>
+      <div><h3>${l.title} <span class="lvl">${l.lvl}</span></h3>
+        <p>${l.grammar}</p><p>Тема: ${l.theme} · книга: ${l.book}</p></div>
+      ${progress(id)}`;
+    root.append(el);
+  }
+</script>
+</body>
+</html>

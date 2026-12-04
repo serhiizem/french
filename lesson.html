@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок — Французский</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← Курс</a>
+  <nav class="toc">
+    <a href="#grammar">Грамматика</a>
+    <a href="#words">Слова</a>
+    <a href="#text">Текст</a>
+    <a href="#practice">Упражнения</a>
+  </nav>
+  <div class="score"><span id="score"></span><div class="bar"><i id="bar"></i></div></div>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="num" id="num"></span>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <div class="lead-links">
+      <a class="pill" data-cards="w">🃏 Слова урока</a>
+      <a class="pill" data-cards="s">🃏 Предложения</a>
+      <a class="pill" data-drive="s">🎧 Аудио-тренажёр</a>
+    </div>
+  </div>
+
+  <section id="grammar" class="block"><h2>Грамматика</h2><div id="grammar-body"></div></section>
+
+  <section id="words" class="block">
+    <h2>Слова урока</h2>
+    <p class="lead">Существительные — с артиклем (у l' род указан: f. / m.). Так их и учи. 🔊 — слово с примером.</p>
+    <div id="words-list"></div>
+  </section>
+
+  <section id="text" class="block">
+    <h2>Текст</h2>
+    <p class="lead">Прочитай без перевода, потом проверь себя.</p>
+    <div id="text-list"></div>
+    <div id="dialogue-list" style="margin-top:28px"></div>
+  </section>
+
+  <section id="practice" class="block">
+    <div class="practice-head">
+      <h2>Упражнения</h2>
+      <button id="reset-all" class="link" type="button">Сбросить всё</button>
+    </div>
+    <div id="practice-list"></div>
+  </section>
+
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/topics.js"></script>
+<script>
+(() => {
+  /* ?n=N — lesson N of the Édito course; ?t=N — selected topic N */
+  const params = new URLSearchParams(location.search);
+  const isTopic = params.has('t');
+  const n = +(params.get(isTopic ? 't' : 'n') || 1);
+  const pad = String(n).padStart(2, '0');
+  const id = (isTopic ? 'T' : 'L') + pad;
+  const plan = isTopic ? COURSE.topicPlan : COURSE.curriculum;
+  const meta = plan.find((l) => l.n === n) || { title: '', lvl: '', grammar: '' };
+  const q = isTopic ? 't' : 'n';
+  const label = isTopic ? 'Тема' : 'Урок';
+  const colors = ['#2f6fbd', '#8a4fbf', '#c0602a', '#1f8a6c', '#b03a5b', '#5b6abf', '#9a7420'];
+  document.body.style.setProperty('--accent', colors[n % colors.length]);
+  document.body.dataset.lesson = id;
+  const load = (src) => new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.append(s); });
+
+  load(`data/${isTopic ? 'topic' : 'lesson'}-${pad}.js`).then(() => {
+    const L = COURSE.lessons.find((l) => l.id === id);
+    if (!L) { document.getElementById('title').textContent = `${label} ещё не готов${isTopic ? 'а' : ''}`; return; }
+    document.title = `${label} ${n} · ${meta.title} — Французский`;
+    document.getElementById('num').innerHTML = isTopic
+      ? `Избранная тема ${n} · <span class="lvl">${meta.lvl}</span> · <i>${meta.example}</i>`
+      : `Урок ${n} · <span class="lvl">${meta.lvl}</span> · по книге: ${meta.book}`;
+    if (isTopic) {
+      document.querySelector('.home').textContent = '← Курс · избранные темы';
+      document.querySelector('.home').href = 'index.html#topics';
+      document.querySelector('#words h2').textContent = 'Слова темы';
+      document.querySelector('#words .lead').remove();
+      document.querySelectorAll('[data-cards="s"], [data-drive="s"]').forEach((a) => a.remove());
+      document.querySelector('[data-cards="w"]').textContent = '🃏 Слова темы';
+      const lead = document.querySelector('.lead-links');
+      const drive = document.createElement('a');
+      drive.className = 'pill';
+      drive.dataset.drive = 'w';
+      drive.textContent = '🎧 Аудио-тренажёр';
+      lead.append(drive);
+    }
+    document.getElementById('title').textContent = meta.title;
+    document.getElementById('intro').innerHTML = L.intro || meta.grammar;
+    document.getElementById('grammar-body').innerHTML = L.grammar || '';
+    if (!L.text && !L.dialogues) { document.getElementById('text').remove(); document.querySelector('.toc a[href="#text"]').remove(); }
+    const prev = plan.find((l) => l.n === n - 1), next = plan.find((l) => l.n === n + 1);
+    document.getElementById('pager').innerHTML =
+      (prev ? `<a href="lesson.html?${q}=${prev.n}">← ${prev.n}. ${prev.title}</a>` : '') + '<span></span>' +
+      (next ? `<a href="lesson.html?${q}=${next.n}">${next.n}. ${next.title} →</a>` : '');
+    return load('assets/lesson.js');
+  });
+})();
+</script>
+</body>
+</html>

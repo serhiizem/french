@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карточки — Французский</title>
+<style>
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70;
+  --line: #dddcd6; --accent: #2f5bd3; --accent-text: #ffffff; --chip: #ecebe6;
+  --mark: #b45309; --ok: #1f8a4c; --bad: #c43d3d; --shadow: 0 6px 24px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --surface: #1f1f23; --text: #ececee; --muted: #9a9aa2;
+    --line: #34343a; --accent: #7c9cff; --accent-text: #0d1020; --chip: #2a2a30;
+    --mark: #fbbf24; --ok: #4cc27f; --bad: #ef7070; --shadow: 0 6px 24px rgba(0,0,0,.4);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 640px; margin: 0 auto; padding: 12px 14px 40px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+header a { color: var(--accent); text-decoration: none; font-weight: 600; }
+h1 { font-size: 1.1rem; margin: 0; flex: 1; }
+details.filters { margin-bottom: 8px; }
+details.filters > summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 4px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.label { font-size: .78rem; color: var(--muted); width: 100%; margin-bottom: -2px; }
+.chip {
+  border: 1px solid var(--line); background: var(--chip); color: var(--text);
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .88rem; cursor: pointer;
+}
+.link-btn { border: 0; background: none; color: var(--accent); font: inherit; font-size: .8rem; cursor: pointer; padding: 4px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg .chip { border: 0; border-radius: 0; }
+
+.stage { perspective: 1200px; margin-top: 4px; }
+.card {
+  position: relative; height: min(52vh, 360px); min-height: 260px; cursor: pointer; user-select: none;
+  transition: transform .45s cubic-bezier(.3,.7,.3,1); transform-style: preserve-3d;
+}
+.card.flipped { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 34px 18px 20px; overflow: auto;
+}
+.back { transform: rotateY(180deg); }
+.tag { position: absolute; top: 12px; left: 16px; font-size: .72rem; letter-spacing: .06em; color: var(--muted); }
+.icons { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; }
+.icons button {
+  border: 0; background: none; font-size: 1.25rem; padding: 6px; cursor: pointer; color: var(--muted); line-height: 1;
+}
+.icons .star[aria-pressed="true"] { color: var(--mark); }
+.main { font-size: 1.65rem; line-height: 1.3; overflow-wrap: anywhere; font-weight: 600; }
+.main.long { font-size: 1.22rem; }
+.gov { color: var(--mark); white-space: nowrap; }
+.cue { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+.detail { margin-top: 12px; font-size: .95rem; color: var(--muted); }
+.detail .full { color: var(--mark); font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
+.detail .ex { color: var(--text); }
+.empty { color: var(--muted); font-weight: 400; font-size: 1rem; }
+
+.nav { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; gap: 8px; margin-top: 14px; }
+.btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  padding: 13px 10px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.know { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn.again { color: var(--bad); border-color: var(--bad); }
+.count { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.keys { text-align: center; color: var(--muted); font-size: .76rem; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="index.html">←</a>
+    <h1>Карточки</h1>
+    <a href="drive.html" id="to-drive">🎧</a>
+  </header>
+
+  <details class="filters" id="filters" open>
+    <summary>Что тренируем</summary>
+    <div class="row" id="lessons"><span class="label">Уроки</span></div>
+    <div class="row" id="topics"><span class="label">Избранные темы</span></div>
+    <div class="row" id="kinds"><span class="label">Тип карточек из уроков</span></div>
+    <div class="row" id="secs"><span class="label">Глаголы и формы (отдельный раздел)</span></div>
+    <div class="row">
+      <span class="label">Лицевая сторона</span>
+      <div class="seg" id="side"></div>
+      <button class="chip" id="shuffle" type="button" aria-pressed="true">Перемешать</button>
+      <button class="chip" id="starred" type="button" aria-pressed="false">★ Только трудные</button>
+      <button class="chip" id="auto" type="button" aria-pressed="false">🔊 Авто</button>
+    </div>
+  </details>
+
+  <div class="stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Перевернуть карточку">
+      <div class="face front">
+        <span class="tag" id="ftag"></span>
+        <div class="icons"><button class="star" type="button" aria-label="Трудная">★</button><button class="say" type="button" aria-label="Послушать">🔊</button></div>
+        <div id="fmain" class="main"></div><div id="fcue" class="cue"></div>
+      </div>
+      <div class="face back">
+        <span class="tag" id="btag"></span>
+        <div class="icons"><button class="star" type="button" aria-label="Трудная">★</button><button class="say" type="button" aria-label="Послушать">🔊</button></div>
+        <div id="bmain" class="main"></div><div id="bdetail" class="detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">←</button>
+    <button class="btn again" id="again" type="button">✗ Ещё раз</button>
+    <button class="btn know" id="next" type="button">✓ Знаю</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="keys">Нажми на карточку — перевернуть · «Ещё раз» вернёт её через несколько карточек и отметит ★</div>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/reference.js"></script>
+<script src="assets/picker.js"></script>
+<script>
+COURSE.loadAll().then(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const PREF = 'fr-course:cards:prefs';
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem(PREF)) || {}; } catch {}
+  const opt = { side: prefs.side || 'fr', shuffle: prefs.shuffle !== false, starred: !!prefs.starred, auto: !!prefs.auto };
+  const savePrefs = () => localStorage.setItem(PREF, JSON.stringify(opt));
+
+  const STARS = 'fr-course:stars';
+  let stars = new Set();
+  try { stars = new Set(JSON.parse(localStorage.getItem(STARS)) || []); } catch {}
+  const saveStars = () => localStorage.setItem(STARS, JSON.stringify([...stars]));
+
+  const picker = Picker({
+    lessonRoot: $('lessons'), topicRoot: $('topics'), secRoot: $('secs'), kindRoot: $('kinds'), key: 'fr-course:cards:pick',
+    defaults: { src: ['L01'], kinds: ['w'] }, onChange: rebuild,
+  });
+  $('to-drive').href = `drive.html?src=${[...picker.state.src]}&k=${[...picker.state.kinds]}`;
+
+  const sideBtns = [['fr', 'FR → RU'], ['ru', 'RU → FR'], ['mix', 'Вперемешку']].map(([k, n]) => {
+    const b = picker.chip(n, opt.side === k, () => {
+      opt.side = k; savePrefs();
+      sideBtns.forEach(([kk, bb]) => bb.setAttribute('aria-pressed', kk === k));
+      rebuild();
+    }, $('side'));
+    return [k, b];
+  });
+  const flag = (id, key, after) => {
+    $(id).setAttribute('aria-pressed', opt[key]);
+    $(id).onclick = () => { opt[key] = !opt[key]; $(id).setAttribute('aria-pressed', opt[key]); savePrefs(); after && after(); };
+  };
+  flag('shuffle', 'shuffle', rebuild);
+  flag('starred', 'starred', rebuild);
+  flag('auto', 'auto');
+  if (new URLSearchParams(location.search).has('src')) $('filters').open = false;
+
+  let deck = [], pos = 0;
+  function shuffled(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function rebuild() {
+    $('to-drive').href = `drive.html?src=${[...picker.state.src]}&k=${[...picker.state.kinds]}`;
+    let cards = picker.cards();
+    if (opt.starred) cards = cards.filter((c) => stars.has(c.id));
+    if (opt.shuffle) cards = shuffled(cards);
+    deck = cards.map((c) => ({ c, front: opt.side === 'mix' ? (Math.random() < 0.5 ? 'fr' : 'ru') : opt.side }));
+    pos = 0;
+    show(false);
+  }
+
+  const deHtml = (c) => esc(c.fr) + (c.gov ? ` <span class="gov">${esc(c.gov)}</span>` : '');
+  const exHtml = (c) => (c.ex ? `<div class="ex">${esc(c.ex)}</div>${c.exRu ? `<div>${esc(c.exRu)}</div>` : ''}` : '');
+
+  function render(front, c) {
+    const kindName = COURSE.KIND_NAMES[c.k];
+    if (front === 'fr') {
+      $('ftag').textContent = 'FR · ' + kindName;
+      $('fmain').innerHTML = esc(c.fr);
+      $('fcue').textContent = c.cueFr;
+      $('btag').textContent = 'RU';
+      $('bmain').innerHTML = esc(c.ru);
+      $('bdetail').innerHTML = (c.full !== c.fr ? `<div class="full">${c.gov ? deHtml(c) : esc(c.full)}</div>` : '') + exHtml(c);
+    } else {
+      $('ftag').textContent = 'RU · ' + kindName;
+      $('fmain').innerHTML = esc(c.ru);
+      $('fcue').textContent = c.cueRu;
+      $('btag').textContent = 'FR';
+      $('bmain').innerHTML = c.gov ? deHtml(c) : esc(c.fr);
+      $('bdetail').innerHTML = (c.forms ? `<div class="full">${esc(c.forms)}</div>` : '') + exHtml(c);
+    }
+    $('fmain').classList.toggle('long', $('fmain').textContent.length > 26);
+    $('bmain').classList.toggle('long', $('bmain').textContent.length > 26);
+    document.querySelectorAll('.star').forEach((s) => s.setAttribute('aria-pressed', stars.has(c.id)));
+  }
+
+  function show(keepFlip) {
+    const card = $('card');
+    if (!keepFlip) card.classList.remove('flipped');
+    const has = deck.length > 0;
+    ['prev', 'again', 'next'].forEach((id) => { $(id).disabled = !has; });
+    if (!has) {
+      $('fmain').innerHTML = `<span class="empty">${opt.starred ? 'Нет карточек с ★. Отмечай трудные кнопкой «Ещё раз».' : 'Нет карточек — выбери уроки (и тип) или тему из «Глаголов и форм».'}</span>`;
+      $('fcue').textContent = $('ftag').textContent = '';
+      $('count').textContent = '0 / 0';
+      return;
+    }
+    const { c, front } = deck[pos];
+    // swap the back after the flip-back animation so the answer doesn't flash
+    if (keepFlip) render(front, c); else setTimeout(() => render(front, c), 180);
+    if (!keepFlip) {
+      $('ftag').textContent = (front === 'fr' ? 'FR' : 'RU');
+      $('fmain').innerHTML = esc(front === 'fr' ? c.fr : c.ru);
+      $('fcue').textContent = front === 'fr' ? c.cueFr : c.cueRu;
+    }
+    $('count').textContent = `${pos + 1} / ${deck.length}`;
+    $('prev').disabled = pos === 0;
+    if (opt.auto && front === 'fr') speakCard();
+  }
+
+  function speakCard() {
+    if (!deck.length) return;
+    const { c } = deck[pos];
+    Speech.cancel();
+    Speech.speak(c.sayFr + (c.ex ? ' ' + c.ex : ''), 'fr-FR');
+  }
+
+  function flip() {
+    if (!deck.length) return;
+    $('card').classList.toggle('flipped');
+    if (opt.auto && $('card').classList.contains('flipped') && deck[pos].front === 'ru') speakCard();
+  }
+  function next() {
+    if (!deck.length) return;
+    if (pos === deck.length - 1) { rebuild(); return; }
+    pos++; show(false);
+  }
+  function prev() { if (pos > 0) { pos--; show(false); } }
+  function again() {
+    if (!deck.length) return;
+    const item = deck[pos];
+    stars.add(item.c.id); saveStars();
+    const at = Math.min(deck.length, pos + 4 + Math.floor(Math.random() * 4));
+    deck.splice(at, 0, { ...item });
+    next();
+  }
+
+  $('card').onclick = (e) => { if (!e.target.closest('.icons')) flip(); };
+  document.querySelectorAll('.say').forEach((b) => { b.onclick = speakCard; });
+  document.querySelectorAll('.star').forEach((b) => {
+    b.onclick = () => {
+      const id = deck[pos].c.id;
+      stars.has(id) ? stars.delete(id) : stars.add(id);
+      saveStars();
+      document.querySelectorAll('.star').forEach((s) => s.setAttribute('aria-pressed', stars.has(id)));
+    };
+  });
+  $('next').onclick = next;
+  $('prev').onclick = prev;
+  $('again').onclick = again;
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'ArrowDown') again();
+  });
+  let tx = null, ty = null;
+  $('card').addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  $('card').addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); dx < 0 ? next() : prev(); }
+  });
+
+  rebuild();
+});
+</script>
+</body>
+</html>

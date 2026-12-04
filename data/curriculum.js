@@ -1,0 +1,43 @@
+/*
+ * Course plan. Based on Édito B1 (3e édition, Didier, 2023), livre de l'élève: 12 units.
+ * `book` = unit and its first page. Each lesson lives in data/lesson-NN.js and opens as lesson.html?n=N.
+ * Grammar, vocabulary and phonetics follow the unit's "Grammaire / vocabulaire / phonétique" column.
+ */
+COURSE.plan([
+  { n: 1, lvl: 'B1', book: 'Unité 1, p. 11', title: 'Passé composé, imparfait, plus-que-parfait',
+    grammar: 'Passé composé и imparfait в рассказе, plus-que-parfait, указатели времени (1): depuis, il y a, pendant, en, ça fait… que; ударный слог',
+    theme: 'Les uns et les autres — семья, любовь, дружба' },
+  { n: 2, lvl: 'B1', book: 'Unité 2, p. 25', title: 'Вопрос, необходимость, чувства + subjonctif',
+    grammar: 'Вопрос в трёх регистрах, необходимость и обязанность (il faut que + subjonctif), subjonctif présent, чувства (je suis content que…); ритмические группы',
+    theme: 'Vivre ensemble sur la Terre — вежливость, совместная жизнь' },
+  { n: 3, lvl: 'B1', book: 'Unité 3, p. 41', title: 'Conditionnel présent, ограничение, причина и следствие',
+    grammar: 'Conditionnel présent (желание, совет, si + imparfait), ne… que, причина (parce que, comme, grâce à) и следствие (donc, si bien que); конечные согласные',
+    theme: 'Cultivons les arts — музыка, спектакли, кино' },
+  { n: 4, lvl: 'B1', book: 'Unité 4, p. 55', title: 'Неопределённые слова, отрицание, желание',
+    grammar: 'Indéfinis (chaque, plusieurs, aucun, la plupart…), отрицание (ne… plus, rien, personne, ni… ni), vouloir que / espérer que; enchaînement vocalique',
+    theme: 'La francophonie jusque dans l’assiette — язык, франкофония, еда' },
+  { n: 5, lvl: 'B1', book: 'Unité 5, p. 71', title: 'Пассив, место прилагательного',
+    grammar: 'Voix passive (être + participe, par / de), место прилагательного, номинализация прилагательного (beau → la beauté); факультативные liaisons',
+    theme: 'Mondes urbains — город и квартал' },
+  { n: 6, lvl: 'B1', book: 'Unité 6, p. 85', title: 'Прошедшие времена в рассказе, предлоги места',
+    grammar: 'Plus-que-parfait и согласование прошедших, указатели времени (2), предлоги со странами и городами, наречия места; h aspiré',
+    theme: 'En route ! — путешествие, транспорт, туризм' },
+  { n: 7, lvl: 'B1', book: 'Unité 7, p. 101', title: 'Относительные местоимения, цель, gérondif',
+    grammar: 'Qui, que, dont, où; цель (pour, afin de, pour que + subjonctif); gérondif (en + -ant); элизия',
+    theme: 'Apprendre… encore et toujours ! — учёба, обучение' },
+  { n: 8, lvl: 'B1', book: 'Unité 8, p. 115', title: 'Мнение, y / en, противопоставление и уступка',
+    grammar: 'Мнение (je pense que / je ne pense pas que + subjonctif), местоимения y и en, mais / pourtant / alors que / bien que / malgré / même si; интонация',
+    theme: 'Mieux consommer ! — потребление, экономика, экология' },
+  { n: 9, lvl: 'B1', book: 'Unité 9, p. 131', title: 'Условие и гипотеза, -ment, до / во время / после',
+    grammar: 'Si + présent / imparfait / plus-que-parfait, à condition que, au cas où; наречия на -ment; avant de / pendant que / après avoir…',
+    theme: 'Mieux-être au travail — работа, здоровье' },
+  { n: 10, lvl: 'B1', book: 'Unité 10, p. 145', title: 'Косвенная речь (настоящее), lequel, неподтверждённая информация',
+    grammar: 'Discours rapporté au présent, сложные относительные местоимения (lequel, auquel, duquel), conditionnel для непроверенной информации; звуки [i] [y] [u]',
+    theme: 'Du neuf dans les loisirs — спорт, игры, технологии' },
+  { n: 11, lvl: 'B1', book: 'Unité 11, p. 161', title: 'Сравнение, косвенная речь в прошедшем',
+    grammar: 'Сравнение: meilleur / mieux / pire, de plus en plus, autant; discours rapporté au passé (согласование времён); указатели времени; носовые гласные',
+    theme: '(Se) mettre en scène — театр, соцсети, самореализация' },
+  { n: 12, lvl: 'B1', book: 'Unité 12, p. 175', title: 'Будущее, двойные местоимения',
+    grammar: 'Futur simple, futur proche, futur antérieur; указатели времени (3); двойные местоимения (je le lui donne); звуки [e] [ɛ] [ə]',
+    theme: 'Être citoyen(ne) — гражданство, инклюзия, общество' },
+]);

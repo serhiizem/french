@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глаголы и формы — Французский</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="--accent:#8a4fbf">
+<header class="top">
+  <a class="home" id="back" href="index.html">← Курс</a>
+  <nav class="toc" id="toc"></nav>
+  <div class="score"><span id="score"></span><div class="bar"><i id="bar"></i></div></div>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="num">Отдельный раздел · параллельно урокам</span>
+    <h1 id="title">Глаголы и формы</h1>
+    <p id="intro">Глаголы с предлогами à / de и без них, глагол + инфинитив, прилагательные и выражения с предлогами,
+      связки (что после них: indicatif, subjonctif, инфинитив, существительное) и неправильные глаголы по группам.
+      Учи по темам в любом порядке, параллельно урокам.</p>
+    <div class="lead-links" id="links"></div>
+  </div>
+
+  <div id="overview"></div>
+
+  <section id="table" class="block hidden">
+    <h2>Список</h2>
+    <div id="table-body"></div>
+  </section>
+
+  <section id="practice" class="block hidden">
+    <div class="practice-head">
+      <h2>Упражнения</h2>
+      <button id="reset-all" class="link" type="button">Сбросить всё</button>
+    </div>
+    <div id="practice-list"></div>
+  </section>
+
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/reference.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sec = new URLSearchParams(location.search).get('sec');
+  const S = COURSE.SECTIONS;
+
+  /* ---------- overview ---------- */
+  if (!sec) {
+    $('score').parentNode.remove();
+    $('links').innerHTML = `<a class="pill" href="cards.html?src=${S.map((s) => s[0])}">🃏 Все карточки раздела</a>`;
+    const groups = [
+      ['Глаголы: с предлогом или без', (id) => id.startsWith('r-')],
+      ['Глагол + инфинитив', (id) => id.startsWith('i-')],
+      ['Прилагательные и выражения', (id) => id.startsWith('a-')],
+      ['Связки: что после них?', (id) => id.startsWith('c-')],
+      ['Неправильные глаголы', (id) => id.startsWith('g-')],
+    ];
+    let html = '';
+    for (const [name, test] of groups) {
+      html += `<h2 style="margin-top:28px">${name}</h2><div class="plan">`;
+      for (const [id, title, desc] of S.filter(([id]) => test(id))) {
+        const n = COURSE.section(id).length;
+        let st = {};
+        try { st = JSON.parse(localStorage.getItem('fr-course:R-' + id)) || {}; } catch {}
+        const total = +localStorage.getItem('fr-course:R-' + id + ':total') || 0;
+        const done = Object.keys(st).length;
+        const prog = total && done ? (done >= total ? '✔ пройдено' : `${done} / ${total}`) : `${n} шт.`;
+        html += `<a class="plan-item" href="formes.html?sec=${id}"><div class="n">${S.findIndex((s) => s[0] === id) + 1}</div>
+          <div><h3>${esc(title)}</h3><p>${esc(desc)}</p></div>
+          <div class="meta">${prog}<div class="bar"><i style="width:${total ? Math.min(100, done / total * 100) : 0}%"></i></div></div></a>`;
+      }
+      html += '</div>';
+    }
+    $('overview').innerHTML = html;
+    return;
+  }
+
+  /* ---------- one section ---------- */
+  const idx = S.findIndex((s) => s[0] === sec);
+  const [, title, desc] = S[idx];
+  const cards = COURSE.section(sec);
+  const kind = COURSE.kindOf(sec);
+  document.title = title + ' — Французский';
+  $('title').textContent = title;
+  $('intro').textContent = desc;
+  $('back').href = 'formes.html';
+  $('back').textContent = '← Глаголы и формы';
+  $('toc').innerHTML = '<a href="#table">Список</a><a href="#practice">Упражнения</a>';
+  $('links').innerHTML = `<a class="pill" href="cards.html?src=${sec}">🃏 Карточки темы</a><a class="pill" href="drive.html?src=${sec}">🎧 Аудио-тренажёр</a>`;
+  $('table').classList.remove('hidden');
+  $('practice').classList.remove('hidden');
+  const prev = S[idx - 1], next = S[idx + 1];
+  $('pager').innerHTML = (prev ? `<a href="formes.html?sec=${prev[0]}">← ${esc(prev[1])}</a>` : '') + '<span></span>' +
+    (next ? `<a href="formes.html?sec=${next[0]}">${esc(next[1])} →</a>` : '');
+
+  /* table */
+  const rows = cards.map((c) => kind === 'v'
+    ? `<tr><td class="nowrap"><button class="say" type="button" data-say="${esc(c.sayFr)}">🔊</button><b>${esc(c.fr)}</b><div class="forms">${esc(c.ru)}</div></td>
+       <td>${esc(c.pres)}<div class="forms">${esc(c.pc)} · ${esc(c.fut)} · ${esc(c.subj)}</div></td></tr>`
+    : `<tr><td class="nowrap"><button class="say" type="button" data-say="${esc(c.sayFr + (c.ex ? ' ' + c.ex : ''))}">🔊</button><b>${esc(c.fr)}</b>${c.gov ? ` <span class="gov">${esc(c.gov)}</span>` : ''}</td>
+       <td>${esc(c.ru)}${c.ex ? `<div class="tex"><span class="de">${esc(c.ex)}</span><span class="ru"> — ${esc(c.exRu)}</span></div>` : ''}</td></tr>`);
+  if (kind === 'v') rows.unshift('<tr><th>инфинитив</th><th>présent: je · nous · ils<div class="forms">passé composé · futur · subjonctif</div></th></tr>');
+  $('table-body').innerHTML = `<table class="reftable"><tbody>${rows.join('')}</tbody></table>`;
+  $('table-body').addEventListener('click', (e) => {
+    const b = e.target.closest('.say');
+    if (b) { Speech.cancel(); Speech.speak(b.dataset.say); }
+  });
+
+  /* ---------- generated exercises ---------- */
+  const shuffle = (a) => a.sort(() => Math.random() - 0.5);
+  const uniq = (a) => [...new Set(a)];
+  const pickN = (pool, n, not) => {
+    const out = [];
+    const p = uniq(pool).filter((x) => !not.includes(x));
+    while (out.length < n && p.length) out.push(p.splice(Math.floor(Math.random() * p.length), 1)[0]);
+    return out;
+  };
+  const cap = (w, like) => (like && like[0] !== like[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w);
+
+  /* the bracketed word of the example → blank; options = it, its à/de counterpart, and "—" (nothing) */
+  const PAIR = {
+    'à': 'de', 'de': 'à', 'au': 'du', 'du': 'au', 'aux': 'des', 'des': 'aux', 'à la': 'de la', 'de la': 'à la',
+    "à l'": "de l'", "de l'": "à l'", "d'": 'à', 'en': 'à', 'avec': 'à', 'par': 'de', 'pour': 'à', 'sur': 'à', 'contre': 'avec', 'dans': 'à',
+  };
+  const NONE = '—';
+  function blankItem(c) {
+    const m = (c.raw || '').match(/\[([^\]]*)\]/);
+    if (!m) return null;
+    const ans = m[1].trim() || NONE;
+    const low = ans.toLowerCase();
+    const q = c.raw.replace(/\[[^\]]*\]\s*/, m[1] ? '___' + (/'$/.test(m[1]) ? '' : ' ') : '___ ').replace(/\[|\]/g, '');
+    const before = c.raw.slice(0, m.index).trim();
+    let opts;
+    if (kind === 'c') opts = [ans, ...pickN(cards.map((x) => (x.raw.match(/\[([^\]]*)\]/) || [])[1]).filter(Boolean).map((x) => x.toLowerCase()), 3, [low])];
+    else opts = uniq([low, PAIR[low] || 'à', NONE, 'de', 'à']).slice(0, 3);
+    opts = shuffle(opts.map((o) => (o === NONE ? NONE : before ? o : cap(o, ans))));
+    return { q: q.replace(/ +/g, ' '), opts, a: ans === NONE ? NONE : (before ? low : ans), say: c.ex, hint: c.fr, note: `<b>${esc(c.fr)}</b> ${esc(c.gov)}` };
+  }
+
+  const sets = [];
+  if (kind === 'r' || kind === 'a') {
+    sets.push({ id: 'blank', type: 'choice', title: 'Предлог или ничего?',
+      help: '«—» значит: предлог не нужен (прямое дополнение или инфинитив без предлога). Подсказка — слово, которое управляет.',
+      items: cards.map(blankItem).filter(Boolean) });
+    /* the pattern, not the exact notation: «à + qn» and «à + qn / qch» are the same answer */
+    const pattern = (g) => (/à qn de \+ inf/.test(g) ? 'à qn de + inf' : /\bà \+ inf/.test(g) ? 'à + inf' : /\bde \+ inf/.test(g) ? 'de + inf'
+      : /^\+ inf/.test(g) ? '+ inf' : /^qch à qn/.test(g) ? 'qch à qn' : /^\+ qn/.test(g) ? 'без предлога' : /^à\b/.test(g) ? 'à + …' : /^de\b/.test(g) ? 'de + …' : null);
+    const POOL = sec[0] === 'i' ? ['+ inf', 'à + inf', 'de + inf', 'à qn de + inf'] : ['без предлога', 'à + …', 'de + …', 'qch à qn'];
+    if (kind === 'r') {
+      sets.push({ id: 'gov', type: 'choice', title: 'Какое управление?',
+        help: 'Сравни с русским: «помогать <u>кому</u>» = aider <b>qn</b> (без предлога), «звонить <u>кому</u>» = téléphoner <b>à qn</b>.',
+        items: cards.filter((c) => pattern(c.gov)).map((c) => ({ q: `${c.fr} ___`, opts: shuffle([pattern(c.gov), ...pickN(POOL, 2, [pattern(c.gov)])]),
+          a: pattern(c.gov), hint: c.ru, say: c.ex, note: `<b>${esc(c.fr)}</b> ${esc(c.gov)}` })) });
+    }
+  }
+  if (kind === 'c') {
+    sets.push({ id: 'blank', type: 'choice', title: 'Выбери связку', help: 'Смотри на смысл и на то, что идёт после: глагол в subjonctif, инфинитив или существительное.',
+      items: cards.map(blankItem).filter(Boolean) });
+    const MOODS = ['+ indicatif', '+ subjonctif', '+ infinitif', '+ nom'];
+    sets.push({ id: 'mood', type: 'choice', title: 'Что идёт после?',
+      help: 'Главное правило: желание, цель, уступка (bien que), «до того как» → subjonctif; parce que, alors que, après que → indicatif.',
+      items: cards.filter((c) => MOODS.includes(c.gov) || /^\+ (indicatif|subjonctif|infinitif|nom)/.test(c.gov))
+        .map((c) => ({ q: `${c.fr} ___`, opts: MOODS.includes(c.gov) ? MOODS : uniq([c.gov, ...MOODS]).slice(0, 4), a: c.gov, hint: c.ru, say: c.ex })) });
+  }
+  if (sets.length && cards.some((c) => c.ex)) {
+    sets.push({ id: 'say', type: 'say', title: 'Переведи пример (устно)', help: 'Скажи по-французски, открой ответ, отметь результат.',
+      items: cards.filter((c) => c.ex).map((c) => ({ q: c.exRu, a: c.ex })) });
+  }
+  if (kind === 'v') {
+    const presJe = (c) => c.pres.split('·')[0].trim();
+    const presNous = (c) => (c.pres.split('·')[1] || '').trim();
+    const presIls = (c) => (c.pres.split('·')[2] || '').trim();
+    /* typical mistakes: a "regular" future from the infinitive, the indicative instead of the subjunctive */
+    const naiveFut = (c) => {
+      const inf = c.fr.replace(/^(se |s')/, '');
+      const stem = inf.replace(/(oir|re)$/, (m) => (m === 're' ? 'r' : 'oir'));
+      const pron = /^[aeiouéèêh]/.test(stem) ? "j'" : 'je ';
+      return pron + stem + 'ai';
+    };
+    const naiveIls = (c) => presNous(c).replace(/^nous /, 'ils ').replace(/ons$/, 'ent');
+    const items = (fn) => cards.map(fn).filter((i) => i && new Set(i.opts).size > 1);
+    sets.push({ id: 'pres', type: 'choice', title: 'Présent: ils / elles', help: 'Форма 3-го лица мн. числа часто меняет корень: ils prennent, ils viennent, ils doivent.',
+      items: items((c) => ({ q: `${c.fr} → ___`, hint: c.ru, opts: shuffle(uniq([presIls(c), naiveIls(c)])), a: presIls(c) })) });
+    sets.push({ id: 'aux', type: 'choice', opts: ['avoir', 'être'], title: 'Passé composé: avoir или être?',
+      help: 'être — глаголы движения/смены состояния (aller, venir, partir, naître, mourir…) и все возвратные.',
+      items: cards.map((c) => ({ q: `${c.fr}: ___ → ${c.pc}`, a: /^(je suis|il est|elle est|je me suis|il s'est|elle s'est)/.test(c.pc) ? 'être' : 'avoir', say: c.pc })) });
+    sets.push({ id: 'fut', type: 'choice', title: 'Futur simple', help: 'У многих неправильных глаголов особая основа: ir-, fer-, aur-, ser-, pourr-, viendr-, verr-.',
+      items: items((c) => ({ q: `${c.fr} → ___`, hint: c.ru, opts: shuffle(uniq([c.fut, naiveFut(c)])), a: c.fut })) });
+    sets.push({ id: 'subj', type: 'choice', title: 'Subjonctif: il faut que…', help: 'Обычная ошибка — поставить indicatif. Основа subjonctif = основа ils в présent (ils prennent → que je prenne), но у части глаголов она особая.',
+      items: items((c) => ({ q: `${c.fr}: il faut ___`, hint: c.ru, opts: shuffle(uniq([c.subj, 'que ' + presJe(c)])), a: c.subj, say: 'il faut ' + c.subj })) });
+  }
+
+  COURSE.lesson({ id: 'R-' + sec, num: 0, title, sets });
+  document.body.dataset.lesson = 'R-' + sec;
+  const s = document.createElement('script');
+  s.src = 'assets/lesson.js';
+  document.body.append(s);
+})();
+</script>
+</body>
+</html>
